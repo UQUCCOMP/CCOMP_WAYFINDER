@@ -140,6 +140,8 @@ body.picking #map{cursor:crosshair}
 .grab{flex:none;height:26px;display:grid;place-items:center;touch-action:none;cursor:grab}
 .grab i{width:42px;height:5px;border-radius:3px;background:var(--line)}
 .sc{flex:1;overflow:auto;overscroll-behavior:contain}
+/* only the part of the sheet that is on screen scrolls, so the bottom of long content can always be reached */
+@media (max-width:899px){ .sc{flex:none;height:calc(var(--peek,190px) - 26px)} }
 .sci{padding:2px max(18px,env(safe-area-inset-right,0px)) calc(var(--sb) + 22px) max(18px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px}
 .sci>*{margin:0}
 .brand{display:flex;align-items:center;gap:10px;color:var(--accent)}
@@ -301,6 +303,18 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;background
 .r3hint{position:absolute;left:50%;transform:translateX(-50%);background:rgba(19,33,29,.82);color:#fff;border-radius:14px;padding:6px 14px;font-size:.8125rem;font-family:var(--font);pointer-events:none;transition:opacity .5s;white-space:nowrap}
 #view3d{font-size:.875rem;letter-spacing:.02em}
 @media (prefers-reduced-motion: reduce){ #r3d{transition:none} }
+
+/* facility requests */
+.fixcats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 14px}
+.fixcats button{min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--sheet);color:var(--ink);font:inherit;font-weight:600;font-size:.9375rem;padding:8px 10px;text-align:start;cursor:pointer}
+.fixcats button[aria-checked="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.fixlbl{display:block;font-weight:700;margin:4px 0 6px}
+#fixnote{width:100%;box-sizing:border-box;border-radius:14px;border:1.5px solid var(--line);background:var(--sheet);color:var(--ink);font:inherit;padding:10px 12px;resize:vertical;margin-bottom:10px}
+.fixok{text-align:center;padding:8px 0 4px} .fixok .bi{display:inline-grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--accent-soft);color:var(--accent)}
+.fixnum{font-size:1.75rem;font-weight:800;letter-spacing:.06em;color:var(--accent);margin:2px 0 8px}
+.poster.lbl .pn .big{font-size:1.5rem}
+@media print{ .labels{display:grid!important;grid-template-columns:1fr 1fr;gap:6mm} .poster.lbl{height:auto;break-after:auto;break-inside:avoid;border:1px dashed #bbb;border-radius:4mm;padding:4mm;gap:2mm}
+  .poster.lbl .ph b{font-size:13pt} .poster.lbl .qrbox{width:36%} .poster.lbl .pn{font-size:10.5pt} .poster.lbl .pn .big{font-size:17pt} .poster.lbl .ps{font-size:9.5pt} .poster.lbl small{font-size:7pt} }
 
 </style>
 <div id="r3d" hidden><canvas aria-label="3D route"></canvas><div class="r3l"></div></div>
@@ -1286,7 +1300,13 @@ const T = {
    titles:{start:'ابدأ المشي',exit:'تابع المشي',left:'انعطف يسارًا',right:'انعطف يمينًا',sleft:'اتجه قليلًا إلى اليسار',sright:'اتجه قليلًا إلى اليمين',straight:'استمر إلى الأمام',uturn:'استدر للخلف',arrive:'وصلت'},
    stairUp:'اصعد بالدرج', stairDown:'انزل بالدرج', elevUp:'اصعد بالمصعد', elevDown:'انزل بالمصعد',
    voiceOn:'النطق يعمل', voiceOff:'النطق متوقف', northUp:'الشمال للأعلى', headUp:'اتجاه السير للأعلى',
-   share:'مشاركة', report:'بلّغ عن خطأ', shareTitle:'شارك هذا المكان', shareSub:'امسح الرمز أو انسخ الرابط. يفتح الخريطة مباشرة على هذا المكان.',
+   fix:'بلاغ صيانة', fixTitle:'بلاغ صيانة', fixSub:'اختر نوع المشكلة. يصل البلاغ إلى فريق المرافق في الكلية.', fixNote:'تفاصيل (اختياري)', fixNotePh:'مثال: المكيف لا يبرد منذ الصباح',
+   fixUrgent:'عاجل', fixUrgentSub:'خطر على السلامة أو تسرب مياه', fixSend:'أرسل البلاغ', fixPick:'اختر نوع المشكلة أولًا',
+   fixDone:'تم إرسال البلاغ', fixNum:'رقم البلاغ', fixThanks:'شكرًا لك، سيتابعه فريق المرافق. احتفظ برقم البلاغ إن أردت السؤال عنه.', fixQueued:'لا يوجد اتصال الآن، وسيُرسل البلاغ تلقائيًا عند عودة الاتصال.',
+   fixLimit:'أرسلت عدة بلاغات خلال الساعة الماضية. حاول لاحقًا.', fixOff:'إرسال البلاغات غير متاح في هذه النسخة من الخريطة.', fixAnon:'لا نطلب اسمك. يُرسل مع البلاغ القاعة ونوع المشكلة وما تكتبه فقط.', fixAnother:'بلاغ آخر لهذه القاعة', fixCopy:'انسخ رقم البلاغ',
+   fixCats:{hvac:'التكييف',projector:'جهاز العرض والشاشة',lights:'الإضاءة',furniture:'الكراسي والطاولات',door:'الباب والقفل',power:'الكهرباء والأفياش',network:'الشبكة والإنترنت',clean:'النظافة',water:'تسرب مياه',other:'أخرى'},
+   lblLink:'ملصقات بلاغات الصيانة', lblTitle:'ملصقات بلاغات الصيانة', lblSub:'اطبعها والصق كل ملصق بجانب باب قاعته. مسح الرمز يفتح نموذج البلاغ لتلك القاعة مباشرة.', lblScan:'مشكلة في هذه القاعة؟ امسح الرمز للإبلاغ', lblHead:'بلاغ صيانة', lblAll:'كل الطوابق',
+   share:'مشاركة', report:'بلّغ عن خطأ في الخريطة', shareTitle:'شارك هذا المكان', shareSub:'امسح الرمز أو انسخ الرابط. يفتح الخريطة مباشرة على هذا المكان.',
    copyLink:'انسخ الرابط', linkCopied:'تم نسخ الرابط', copied:'تم النسخ', copyFail:'تعذر النسخ. حدد النص وانسخه يدويًا.', sendVia:'أرسل عبر تطبيق آخر',
    reportTitle:'بلّغ عن خطأ في الخريطة', reportSub:'اكتب ما الخطأ، ثم انسخ البلاغ وأرسله لمسؤول الخريطة.', reportPh:'مثال: الباب في الجهة الأخرى، أو الاسم تغيّر…',
    copyReport:'انسخ البلاغ', reportCopied:'تم نسخ البلاغ', sendTo:'أرسله إلى', openMail:'افتح البريد', copyEmail:'انسخ البريد',
@@ -1316,7 +1336,13 @@ const T = {
    titles:{start:'Start walking',exit:'Keep walking',left:'Turn left',right:'Turn right',sleft:'Bear left',sright:'Bear right',straight:'Keep going straight',uturn:'Turn around',arrive:'You’ve arrived'},
    stairUp:'Take the stairs up', stairDown:'Take the stairs down', elevUp:'Take the elevator up', elevDown:'Take the elevator down',
    voiceOn:'Voice on', voiceOff:'Voice off', northUp:'North up', headUp:'Heading up',
-   share:'Share', report:'Report a problem', shareTitle:'Share this place', shareSub:'Scan the code or copy the link. It opens the map on this place.',
+   fix:'Report a facility problem', fixTitle:'Report a problem in this room', fixSub:'Choose what’s wrong. Your request goes to the college facilities team.', fixNote:'Details (optional)', fixNotePh:'For example: the AC hasn’t been cooling since this morning',
+   fixUrgent:'Urgent', fixUrgentSub:'Safety risk or water leak', fixSend:'Send request', fixPick:'Choose what’s wrong first',
+   fixDone:'Request sent', fixNum:'Request number', fixThanks:'Thank you. The facilities team will follow it up. Keep the request number if you want to ask about it.', fixQueued:'You’re offline right now. The request will be sent automatically when you’re back online.',
+   fixLimit:'You’ve sent several requests in the last hour. Please try again later.', fixOff:'Sending requests isn’t available in this version of the map.', fixAnon:'We don’t ask for your name. Only the room, the problem and what you write are sent.', fixAnother:'Another request for this room', fixCopy:'Copy request number',
+   fixCats:{hvac:'Air conditioning',projector:'Projector or screen',lights:'Lights',furniture:'Chairs or desks',door:'Door or lock',power:'Power sockets',network:'Network or Wi-Fi',clean:'Cleaning',water:'Water leak',other:'Other'},
+   lblLink:'Facility request door labels', lblTitle:'Door labels for facility requests', lblSub:'Print these and stick each one beside its room’s door. Scanning the code opens the request form for that room.', lblScan:'Problem in this room? Scan to report it', lblHead:'Facility request', lblAll:'All floors',
+   share:'Share', report:'Report a map error', shareTitle:'Share this place', shareSub:'Scan the code or copy the link. It opens the map on this place.',
    copyLink:'Copy link', linkCopied:'Link copied', copied:'Copied', copyFail:'Couldn’t copy. Select the text and copy it yourself.', sendVia:'Send with another app',
    reportTitle:'Report a problem with the map', reportSub:'Say what’s wrong, then copy the report and send it to whoever looks after the map.', reportPh:'For example: the door is on the other side, or the name has changed…',
    copyReport:'Copy report', reportCopied:'Report copied', sendTo:'Send it to', openMail:'Open email', copyEmail:'Copy address',
@@ -1356,7 +1382,7 @@ const IC={
  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>',
  chev:'<path d="m14 6-6 6 6 6"/>', search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
  share:'<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.9 7.6-3.8M8.2 13.1l7.6 3.8"/>',
- flag:'<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>', copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+ flag:'<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>', tool:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>', copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
  list:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
  sound:'<path d="M4 10v4h3l5 4V6L7 10zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>', mute:'<path d="M4 10v4h3l5 4V6L7 10zM16 10l5 5M21 10l-5 5"/>',
  compass:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>', north:'<path d="M12 3 6 20l6-4 6 4z"/>',
@@ -1966,7 +1992,8 @@ function showFloorLeg(key){ if(nav){ const j=nav.steps.findIndex((s,k)=>k>nav.i&
 // ---------- sheet
 const STATES={peek:0.26,half:0.55,tall:0.7}; let sheetState='half';
 const sheetH=()=>sheet.getBoundingClientRect().height;
-function setSheet(s){ sheetState=s; const H=sheetH(); const v = s==='full'?H : s==='fit'?Math.min(sc.offsetHeight+44,innerHeight*0.64) : Math.round(innerHeight*STATES[s]);
+const natH=()=>{ const o=sc.style.height; sc.style.height='auto'; const v=sc.offsetHeight; sc.style.height=o; return v; };   // content height, whatever the sheet shows now
+function setSheet(s){ sheetState=s; const H=sheetH(); const v = s==='full'?H : s==='fit'?Math.min(natH()+44,innerHeight*0.64) : Math.round(innerHeight*STATES[s]);
   sheet.style.setProperty('--peek',Math.min(H,v)+'px'); placeSide(); r3dRelayout(); if(view==='home'&&vb&&innerWidth<900) fitFloor(!REDUCED); }
 function placeSide(){ const L=$('side'); if(innerWidth>=900){ L.style.bottom=''; return; } const v=parseFloat(getComputedStyle(sheet).getPropertyValue('--peek'))||190; L.style.bottom=(Math.min(v,innerHeight*0.64)+14)+'px'; }
 (()=>{ const g=$('grab'); let y0=null,p0=0;
@@ -2050,6 +2077,7 @@ function openRoom(id, o={}){ const R=ROOMS[id]; if(!R) return; const {r,f,b}=R; 
   ps.forEach(p=>sc.append(personCard(p)));
   if(!ps.length && r.cat==='office') sc.append(h('p',{class:'empty',text:t('noFac')}));
   if(r.sched) sc.append(h('a',{class:'cta alt',href:r.sched,target:'_blank',rel:'noopener noreferrer'}, h('span',{class:'bi',html:icon('cal',22)}), h('span',{}, h('div',{text:t('sched')}), h('small',{text:t('schedSub')}))));
+  if(fixable(id)) sc.append(btn('cta alt','tool',t('fix'),()=>fixView(id)));
   sc.append(h('div',{class:'actions'}, btn('cta alt','share',t('share'),()=>shareView(id)), btn('cta alt','flag',t('report'),()=>reportView(id))));
   show('room', lastList||home, ()=>openRoom(id,{note:o.note}), 'half'); }
 
@@ -2164,6 +2192,52 @@ function reportView(id){ const R=ROOMS[id]; sc.textContent=''; const head=`[${id
     if(CFG.hosted) sc.append(h('a',{class:'cta alt',href:'#',onclick:e=>{ e.preventDefault(); location.href='mailto:'+CFG.reportEmail+'?subject='+encodeURIComponent('Wayfinder: '+head)+'&body='+encodeURIComponent(body()); }}, h('span',{class:'bi',html:icon('mail',20)}), h('span',{text:t('openMail')}))); }
   show('report', ()=>openRoom(id), ()=>reportView(id), 'tall'); }
 
+// ---------- facility requests (air conditioning, projectors, lights…), sent anonymously to the collector's Requests tab
+const FIX_CATS=['hvac','projector','lights','furniture','door','power','network','clean','water','other'];
+const fixable=id=>{ const R=ROOMS[id]; return !!R&&!['stair','elev','vest','entry','court','void'].includes(R.r.cat); };
+const fixUrl=()=>String(window.WAYFINDER_METRICS||CFG.metricsUrl||'').trim();
+function fixPost(req){ const url=fixUrl(); if(!url) return Promise.reject(new Error('off'));
+  return fetch(url,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({v:1,fm:req})}); }
+function fixRetry(){ const q=store.get('fmq',[]); if(!q.length||navigator.onLine===false) return; const left=[];
+  Promise.all(q.map(r=>fixPost(r).catch(()=>left.push(r)))).then(()=>store.set('fmq',left)); }
+addEventListener('online',fixRetry); setTimeout(fixRetry,3000);
+function fixView(id, picked){ const R=ROOMS[id]; if(!R) return home(); sc.textContent=''; let cat=picked||null, urgent=false;
+  const grid=h('div',{class:'fixcats',role:'radiogroup','aria-label':t('fixTitle')});
+  const paint=()=>grid.querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.c===cat)));
+  FIX_CATS.forEach(c=>grid.append(h('button',{type:'button',role:'radio','data-c':c,'aria-checked':'false',text:T[lang].fixCats[c],onclick:()=>{ cat=c; if(c==='water') { urgent=true; usw.setAttribute('aria-checked','true'); } paint(); }})));
+  const ta=h('textarea',{id:'fixnote',rows:'3',maxlength:'500',placeholder:t('fixNotePh')});
+  const usw=h('button',{class:'switch',type:'button',role:'switch','aria-checked':'false',onclick:()=>{ urgent=!urgent; usw.setAttribute('aria-checked',String(urgent)); }}, h('span',{class:'tx'}, h('b',{text:t('fixUrgent')}), h('small',{text:t('fixUrgentSub')})), h('i',{}));
+  const send=()=>{ if(!cat){ toast(t('fixPick')); grid.querySelector('button').focus(); return; }
+    const now=Date.now(), log=store.get('fmlog',[]).filter(x=>now-x<36e5); if(log.length>=5){ toast(t('fixLimit')); return; }
+    const num='FM-'+(Math.floor(now/1000)%1e8).toString(36).toUpperCase()+Math.random().toString(36).slice(2,4).toUpperCase();
+    const req={id:num,t:new Date(now).toISOString(),room:id,num:R.r.num||'',name:enLabel(id),floor:R.f.key,cat,urgent,note:ta.value.trim().slice(0,500),lang,d:store.get('dev','')};
+    log.push(now); store.set('fmlog',log);
+    let queued=false; if(navigator.onLine===false){ queued=true; store.set('fmq',store.get('fmq',[]).concat([req])); } else fixPost(req).catch(()=>store.set('fmq',store.get('fmq',[]).concat([req])));
+    M.log('setting',{target:'fix',detail:cat});
+    fixDone(id,num,queued); };
+  sc.append(h('h2',{text:t('fixTitle')}), h('p',{class:'sub',text:[titleOf(id),R.r.num?'⁦'+R.r.num+'⁩':'',T[lang].floor[R.f.key]].filter(Boolean).join(' · ')}), h('p',{class:'sub',text:t('fixSub')}), grid,
+    h('label',{class:'fixlbl',for:'fixnote',text:t('fixNote')}), ta, usw);
+  if(fixUrl()) sc.append(btn('cta','tool',t('fixSend'),send), h('p',{class:'fine',text:t('fixAnon')}));
+  else { sc.append(h('p',{class:'sub',text:t('fixOff')})); if(CFG.reportEmail) sc.append(h('p',{class:'mailrow'}, h('span',{text:t('sendTo')+' '}), h('span',{class:'ltr',text:CFG.reportEmail}))); }
+  paint(); show('fix', ()=>openRoom(id), ()=>fixView(id,cat), 'tall'); }
+function fixDone(id,num,queued){ sc.textContent='';
+  sc.append(h('div',{class:'fixok'}, h('span',{class:'bi',html:icon('tool',28)}), h('h2',{text:t('fixDone')}),
+    h('p',{class:'sub',text:t('fixNum')}), h('p',{class:'fixnum ltr',text:num}), h('p',{class:'sub',text:queued?t('fixQueued'):t('fixThanks')})),
+    btn('cta alt','copy',t('fixCopy'),()=>copy(num)), btn('cta alt','tool',t('fixAnother'),()=>fixView(id)));
+  show('fixdone', ()=>openRoom(id), ()=>fixDone(id,num,queued), 'tall'); }
+function labelsPage(){ const pg=$('qrpage'); pg.hidden=false; document.body.classList.add('qr-open');
+  const base=h('input',{id:'qrbase',type:'url',dir:'ltr',value:store.get('qrbase','')||baseUrl()}), grid=h('div',{class:'posters labels'});
+  const sel=h('select',{id:'lblfloor'}, h('option',{value:'',text:t('lblAll')}), FLOORS.map(f=>h('option',{value:f.key,text:T[lang].floor[f.key]})));
+  const fill=()=>{ grid.textContent=''; const b=base.value.trim().replace(/#.*$/,''); store.set('qrbase',b);
+    FLOORS.filter(f=>!sel.value||f.key===sel.value).forEach(f=>{ const seen=new Set(); f.rooms.filter(r=>r.num&&!r.id.includes('~')&&fixable(r.id)&&r.cat!=='svc').sort((a,c)=>a.num.localeCompare(c.num,'en',{numeric:true})||(a.cat==='svc')-(c.cat==='svc')).filter(r=>!seen.has(r.num)&&seen.add(r.num)).forEach(r=>{   // one label per room number
+      grid.append(h('article',{class:'poster lbl'}, h('div',{class:'ph'}, h('b',{text:T.ar.lblHead}), h('b',{text:T.en.lblHead})), h('div',{class:'qrbox',html:qrSvg(b+'#fix-'+r.id)}),
+        h('div',{class:'pn'}, h('span',{class:'ltr big',text:r.num}), h('span',{text:[r.ar,r.en].filter(Boolean).join(' · ')||T.en.cats[r.cat]})),
+        h('div',{class:'ps'}, h('span',{text:T.ar.lblScan}), h('span',{text:T.en.lblScan})), h('small',{class:'ltr',text:`${T.ar.brand} · ${T.en.brand}`}))); }); }); };
+  pg.textContent=''; pg.append(h('div',{class:'qrhead'}, h('div',{}, h('h2',{text:t('lblTitle')}), h('p',{class:'sub',text:t('lblSub')})),
+    h('label',{class:'qrbase',for:'qrbase'}, h('span',{text:t('qrBase')}), base), h('label',{class:'qrbase',for:'lblfloor'}, h('span',{text:lang==='ar'?'الطابق':'Floor'}), sel),
+    h('div',{class:'actions'}, CFG.hosted?btn('cta','qr',t('print'),()=>window.print()):null, btn('cta alt','close',t('close'),()=>{ pg.hidden=true; document.body.classList.remove('qr-open'); }))), grid);
+  base.oninput=fill; sel.onchange=fill; fill(); }
+
 // ---------- settings
 function applySettings(){ const R=document.documentElement; if(S.theme==='auto') R.removeAttribute('data-theme'); else R.setAttribute('data-theme',S.theme); if(S.big) R.setAttribute('data-size','l'); else R.removeAttribute('data-size'); }
 let setPrev=null;
@@ -2174,7 +2248,7 @@ function settingsView(){ if(view!=='settings') setPrev=rerender; sc.textContent=
     h('div',{class:'setrow'}, h('b',{text:t('sLang')}), seg(lang,[['ar','العربية'],['en','English']],v=>{ if(v!==lang) M.log('setting',{target:'lang',detail:v}); lang=S.lang=v; saveS(); applyLang(true); settingsView(); })),
     h('div',{class:'setrow'}, h('b',{text:t('sTheme')}), seg(S.theme,[['auto',t('thAuto')],['light',t('thLight')],['dark',t('thDark')]],v=>{ S.theme=v; saveS(); applySettings(); settingsView(); })),
     sw('big',t('sBig')), sw('elev',t('sElev'),t('sElevSub')), sw('voice',t('sVoice'),t('sVoiceSub')), sw('north',t('sNorth'),t('sNorthSub')), M.url?sw('metrics',t('sMetrics'),t('sMetricsSub')):null,
-    btn('cta alt','qr',t('qrLink'),qrPage), M.url?h('p',{class:'fine',text:t('privacy')}):null);
+    btn('cta alt','qr',t('qrLink'),qrPage), btn('cta alt','tool',t('lblLink'),labelsPage), M.url?h('p',{class:'fine',text:t('privacy')}):null);
   show('settings', ()=>(setPrev||home)(), settingsView, 'tall'); }
 $('back').onclick=()=>{ if(backTo) backTo(); };
 
@@ -2239,16 +2313,17 @@ function applyLang(skip){ document.documentElement.lang=lang; document.documentE
   drawFloors(); if(!skip) rerender(); }
 $('lang').onclick=()=>{ lang=S.lang=lang==='ar'?'en':'ar'; saveS(); M.log('setting',{target:'lang',detail:lang}); applyLang(); };
 $('locate').onclick=()=>{ if(!here){ startPick(route?route.dest:(view==='room'?selId:null)); return; } if(nav) return showStep(); setFloor(fIdx(here.floor)); focus(here.x,here.y,900); };
-function fromHash(){ const parts=location.hash.replace(/^#/,'').split('--'); let to=null, at=false;
-  parts.forEach(p=>{ if(p.startsWith('at-')) at=setHereFromCode(p.slice(3))||at; else if(p.startsWith('to-')&&ROOMS[p.slice(3)]) to=p.slice(3); else if(p==='qr') setTimeout(qrPage,50); });
+function fromHash(){ const parts=location.hash.replace(/^#/,'').split('--'); let to=null, at=false, fix=null;
+  parts.forEach(p=>{ if(p.startsWith('at-')) at=setHereFromCode(p.slice(3))||at; else if(p.startsWith('to-')&&ROOMS[p.slice(3)]) to=p.slice(3); else if(p==='qr') setTimeout(qrPage,50); else if(p==='labels') setTimeout(labelsPage,50); else if(p.startsWith('fix-')&&ROOMS[p.slice(4)]) fix=p.slice(4); });
   if(at) drawFloors();
+  if(fix){ openRoom(fix,{via:'fix'}); fixView(fix); return true; }
   if(to){ if(here&&ROUTABLE.has(ROOMS[to].f.key)) showRoute(to); else openRoom(to,{via:'link'}); return true; }
   if(at){ fi=fIdx(here.floor); drawFloors(); home(); focus(here.x,here.y,1100,false); return true; } return false; }
 applySettings(); applyLang(true); ROUTABLE.forEach(k=>net(k));
-const arrival=(()=>{ const hsh=location.hash; const a=/(?:^#|--)at-([\w-]+)/.exec(hsh), b=/(?:^#|--)to-([\w-]+)/.exec(hsh); return a?['qr',a[1]]:b?['link',b[1]]:['direct','']; })();
+const arrival=(()=>{ const hsh=location.hash; const a=/(?:^#|--)at-([\w-]+)/.exec(hsh), b=/(?:^#|--)to-([\w-]+)/.exec(hsh), c=/(?:^#|--)fix-([\w-]+)/.exec(hsh); return c?['fix',c[1]]:a?['qr',a[1]]:b?['link',b[1]]:['direct','']; })();
 if(!fromHash()) home();
 { const w=innerWidth, app=(matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
-  M.log('visit',{target:arrival[0],label:arrival[0]==='qr'?(here?spotName(arrival[1],'en')+' · '+T.en.floor[here.floor]:arrival[1]):arrival[0]==='link'?enLabel(arrival[1]):'',detail:[w<600?'phone':w<1000?'tablet':'desktop',app?'app':'browser',M.returning?'returning':'new'].join(' '),value:M.returning?1:0,floor:here&&here.floor}); }
+  M.log('visit',{target:arrival[0],label:arrival[0]==='fix'?enLabel(arrival[1]):arrival[0]==='qr'?(here?spotName(arrival[1],'en')+' · '+T.en.floor[here.floor]:arrival[1]):arrival[0]==='link'?enLabel(arrival[1]):'',detail:[w<600?'phone':w<1000?'tablet':'desktop',app?'app':'browser',M.returning?'returning':'new'].join(' '),value:M.returning?1:0,floor:here&&here.floor}); }
 window.addEventListener('hashchange',fromHash);
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ if(vb) draw(); });
 if(CFG.pwa&&'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
